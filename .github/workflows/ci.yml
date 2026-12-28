@@ -16,6 +16,7 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python tests/test_ui.py
+      - run: python tests/test_recovery.py
   build-windows:
     runs-on: ubuntu-latest
     steps:

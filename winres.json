@@ -17,17 +17,17 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "0.1.0.0",
-          "product_version": "0.1.0.0"
+          "file_version": "0.2.0.0",
+          "product_version": "0.2.0.0"
         },
         "info": {
           "0409": {
             "FileDescription": "墨夜指挥台 · Moye TaskDesk",
-            "FileVersion": "0.1.0",
+            "FileVersion": "0.2.0",
             "InternalName": "MoyeTaskDeskCommunity",
             "OriginalFilename": "MoyeTaskDeskCommunity.exe",
             "ProductName": "墨夜指挥台",
-            "ProductVersion": "0.1.0"
+            "ProductVersion": "0.2.0"
           }
         }
       }

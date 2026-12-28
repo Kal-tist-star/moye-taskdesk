@@ -10,6 +10,7 @@ import (
  "path/filepath"
  "runtime"
  "strings"
+ "sync/atomic"
  "unsafe"
  "encoding/json"
  "golang.org/x/sys/windows"
@@ -87,6 +88,7 @@ func defaultBrowser(raw string)error{
 }
 // PerMonitorV2 is also embedded in the executable manifest.
 var dwm=windows.NewLazySystemDLL("dwmapi.dll")
+var pendingState int32
 var previousWndProc uintptr
 var resizeDpiProc uintptr
 type winRect struct {Left,Top,Right,Bottom int32}
@@ -120,6 +122,15 @@ func setAppIcons(hwnd uintptr,dpi uint32){
 func setDpiResize(hwnd uintptr){
  set:=user32.NewProc("SetWindowLongPtrW");call:=user32.NewProc("CallWindowProcW")
  resizeDpiProc=windows.NewCallback(func(h,msg,wp,lp uintptr)uintptr{
+  if msg==0x0010 { // WM_CLOSE: warn when edits have not been confirmed by GitHub.
+   state:=atomic.LoadInt32(&pendingState)
+   if state>0{
+    question:="还有修改未同步至 GitHub。已存本机的修改将保留，下次连接后可同步。仍要退出吗？"
+    if state==2{question="本机保存失败，修改可能丢失，请先导出备份。确定仍要退出吗？"}
+    ret,_,_:=msgbox.Call(h,uintptr(unsafe.Pointer(u16(question))),uintptr(unsafe.Pointer(u16("墨夜指挥台 · 未同步提醒"))),0x4|0x30|0x100)
+    if ret!=6{return 0}
+   }
+  }
   if msg==0x02E0 && lp!=0 { // WM_DPICHANGED: use Windows' suggested physical-pixel rectangle.
    r:=(*winRect)(unsafe.Pointer(lp))
    user32.NewProc("SetWindowPos").Call(h,0,uintptr(int64(r.Left)),uintptr(int64(r.Top)),uintptr(int64(r.Right-r.Left)),uintptr(int64(r.Bottom-r.Top)),0x0010|0x0004)
@@ -139,22 +150,23 @@ func appMain()error{
  cred:=filepath.Join(base,"credentials.dpapi")
  dpi:=dpiForSystem(); ww,hh:=scaled(1200,dpi),scaled(810,dpi)
  sw,_,_:=user32.NewProc("GetSystemMetrics").Call(0); sh,_,_:=user32.NewProc("GetSystemMetrics").Call(1);if sw>200&&uint32(sw)-80<ww{ww=uint32(sw)-80};if sh>200&&uint32(sh)-110<hh{hh=uint32(sh)-110}
- w:=webview2.NewWithOptions(webview2.WebViewOptions{Debug:false,AutoFocus:true,DataPath:filepath.Join(base,"WebView2"),WindowOptions:webview2.WindowOptions{Title:"墨夜指挥台 · 0.1.0",Width:uint(ww),Height:uint(hh),IconId:1,Center:true}})
+ w:=webview2.NewWithOptions(webview2.WebViewOptions{Debug:false,AutoFocus:true,DataPath:filepath.Join(base,"WebView2"),WindowOptions:webview2.WindowOptions{Title:"墨夜指挥台 · 0.2.0",Width:uint(ww),Height:uint(hh),IconId:1,Center:true}})
  if w==nil{return errors.New("Microsoft Edge WebView2 Runtime 未安装或无法启动，请安装微软官方 WebView2 Runtime。")}
  defer w.Destroy();w.SetSize(int(scaled(720,dpi)),int(scaled(540,dpi)),webview2.HintMin)
  owner:=uintptr(w.Window()); styledFrame(owner);setAppIcons(owner,dpi);setDpiResize(owner)
  urlLocal:=(&url.URL{Scheme:"file",Path:"/"+filepath.ToSlash(html)}).String()
  binds:=[]struct{name string;fn interface{}}{
+  {"deskSetPending",func(n int)error{if n<0||n>2{return errors.New("Invalid pending status")};atomic.StoreInt32(&pendingState,int32(n));return nil}},
   {"deskGetToken",func()(string,error){return getToken(cred)}},
   {"deskSaveToken",func(t string)error{return setToken(cred,t)}},
   {"deskForgetToken",func()error{err:=os.Remove(cred);if os.IsNotExist(err){return nil};return err}},
   {"deskOpenLink",defaultBrowser},
-  {"deskExportJson",func(raw,name string)error{if len(raw)>5<<20||!json.Valid([]byte(raw)){return errors.New("Invalid or oversized JSON")};p,err:=fileDialog(owner,true,filepath.Base(name));if err!=nil||p==""{return err};return os.WriteFile(p,[]byte(raw),0600)}},
+  {"deskExportJson",func(raw,name string)(bool,error){if len(raw)>5<<20||!json.Valid([]byte(raw)){return false,errors.New("Invalid or oversized JSON")};p,err:=fileDialog(owner,true,filepath.Base(name));if err!=nil||p==""{return false,err};if err=os.WriteFile(p,[]byte(raw),0600);err!=nil{return false,err};return true,nil}},
   {"deskImportJson",func()(string,error){p,err:=fileDialog(owner,false,"");if err!=nil||p==""{return "",err};i,err:=os.Stat(p);if err!=nil{return "",err};if i.Size()>5<<20{return "",errors.New("File exceeds 5 MB")};b,err:=os.ReadFile(p);return string(b),err}},
  }
  for _,b:=range binds {if err=w.Bind(b.name,b.fn);err!=nil{return err}}
  expected,_:=json.Marshal(urlLocal)
- w.Init(fmt.Sprintf(`if(decodeURI(location.href).toLowerCase()===decodeURI(%s).toLowerCase()){ window.NativeDesk=Object.freeze({windows:true,getToken:()=>deskGetToken(),saveToken:t=>deskSaveToken(t),forgetToken:()=>deskForgetToken(),openLink:u=>deskOpenLink(u).catch(()=>showToast('无法打开链接')),exportJson:(r,n)=>deskExportJson(r,n).catch(()=>showToast('备份失败，请重试')),importJson:()=>deskImportJson().then(r=>{if(r)importRaw(r)}).catch(()=>showToast('读取备份失败或超过 5 MB'))}); }`,expected))
+ w.Init(fmt.Sprintf(`if(decodeURI(location.href).toLowerCase()===decodeURI(%s).toLowerCase()){ window.NativeDesk=Object.freeze({windows:true,setPending:n=>deskSetPending(n).catch(()=>{}),getToken:()=>deskGetToken(),saveToken:t=>deskSaveToken(t),forgetToken:()=>deskForgetToken(),openLink:u=>deskOpenLink(u).catch(()=>showToast('无法打开链接')),exportJson:(r,n)=>deskExportJson(r,n),importJson:()=>deskImportJson().then(r=>{if(r)importRaw(r)}).catch(()=>showToast('读取备份失败或超过 5 MB'))}); }`,expected))
  w.Navigate(urlLocal);w.Run();return nil
 }
 func main(){if err:=appMain();err!=nil{alert(err.Error())}}
