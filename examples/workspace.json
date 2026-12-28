@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "source": "Moye TaskDesk community workspace",
+  "revision": 0,
+  "synced_at": "2026-01-01T00:00:00Z",
+  "data": {
+    "schemaVersion": 1,
+    "app": "TaskDesk",
+    "snapshotAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "projects": [
+      {
+        "id": "personal",
+        "name": "日常安排",
+        "icon": "日",
+        "color": "#d9bb91",
+        "description": "记录个人事项与下一步",
+        "url": ""
+      },
+      {
+        "id": "work",
+        "name": "产品练习",
+        "icon": "研",
+        "color": "#aabffc",
+        "description": "需求、原型、测试与改进",
+        "url": ""
+      },
+      {
+        "id": "career",
+        "name": "求职示例",
+        "icon": "职",
+        "color": "#7cdbbd",
+        "description": "仅供演示的招聘进度",
+        "url": ""
+      }
+    ],
+    "tasks": [
+      {
+        "id": "demo-reply",
+        "title": "示例公司｜简历通过初筛",
+        "project": "career",
+        "status": "todo",
+        "owner": "me",
+        "priority": "urgent",
+        "progress": "虚构招聘反馈，仅用于演示如何核对新消息。",
+        "next": "打开原始招聘消息确认下一步。",
+        "due": "",
+        "notes": "",
+        "links": [],
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "history": [
+          {
+            "at": "2026-01-01T00:00:00Z",
+            "text": "虚构演示数据"
+          }
+        ]
+      },
+      {
+        "id": "demo-spec",
+        "title": "完善需求说明",
+        "project": "work",
+        "status": "todo",
+        "owner": "me",
+        "priority": "high",
+        "progress": "已完成初版需求清单。",
+        "next": "补充异常场景与验收条件。",
+        "due": "",
+        "notes": "",
+        "links": [],
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "history": [
+          {
+            "at": "2026-01-01T00:00:00Z",
+            "text": "虚构演示数据"
+          }
+        ]
+      },
+      {
+        "id": "demo-exercise",
+        "title": "安排每天的学习时间",
+        "project": "personal",
+        "status": "todo",
+        "owner": "me",
+        "priority": "normal",
+        "progress": "本周目标已确定。",
+        "next": "选择一个小练习并记录完成结果。",
+        "due": "",
+        "notes": "",
+        "links": [],
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "history": [
+          {
+            "at": "2026-01-01T00:00:00Z",
+            "text": "虚构演示数据"
+          }
+        ]
+      },
+      {
+        "id": "demo-review",
+        "title": "整理原型评审反馈",
+        "project": "work",
+        "status": "doing",
+        "owner": "dot",
+        "priority": "normal",
+        "progress": "正在整理示例反馈，不代表内置 AI 服务。",
+        "next": "归纳三项改进方向。",
+        "due": "",
+        "notes": "",
+        "links": [],
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "history": [
+          {
+            "at": "2026-01-01T00:00:00Z",
+            "text": "虚构演示数据"
+          }
+        ]
+      },
+      {
+        "id": "demo-wait",
+        "title": "等待同学确认小组分工",
+        "project": "personal",
+        "status": "waiting",
+        "owner": "other",
+        "priority": "normal",
+        "progress": "已发出示例沟通请求。",
+        "next": "收到反馈再推进。",
+        "due": "",
+        "notes": "",
+        "links": [],
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "history": [
+          {
+            "at": "2026-01-01T00:00:00Z",
+            "text": "虚构演示数据"
+          }
+        ]
+      },
+      {
+        "id": "demo-done",
+        "title": "整理本周目标",
+        "project": "personal",
+        "status": "done",
+        "owner": "me",
+        "priority": "normal",
+        "progress": "完成结果：已列出三项本周目标。",
+        "next": "",
+        "due": "",
+        "notes": "",
+        "links": [],
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "history": [
+          {
+            "at": "2026-01-01T00:00:00Z",
+            "text": "虚构演示数据"
+          }
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "decision-demo",
+        "project": "work",
+        "title": "先完成最小可用流程",
+        "text": "演示决定：优先可用性，之后逐步改善界面。",
+        "at": "2026-01-01",
+        "updatedAt": "2026-01-01T00:00:00Z"
+      }
+    ]
+  }
+}
